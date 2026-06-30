@@ -9,40 +9,24 @@ use Illuminate\Http\Request;
 
 class ServiceController extends Controller
 {
-    public function index($id=null){
-        if(!$id){
+    public function index($id = null)
+    {
+        if (!$id) {
             $id = Menu::first()->id;
         }
 
-        $menus  = Menu::with(['translate'=>function ($q) {
-            $q->where('code',app()->getLocale())->where('type','menu');
-        },'submenu.translate'=>function ($s) {
-            $s->where('code',app()->getLocale())->where('type','submenu');
-        }]) ->get();
+        $menus = Menu::getMenusWithSubmenus();
 
-        $avtiv_menu =  Menu::with(['translate'=>function ($q) {
-            $q->where('code',app()->getLocale())->where('type','menu');
-        }]) ->find($id);
+        $avtiv_menu = Menu::withLocalizedTranslations('menu')->find($id);
 
-
-        $submenus = Menu::with(['translate'=>function ($q) {
-            $q->where('code',app()->getLocale())->where('type','menu');
-        },'submenu.translate'=>function ($s) {
-            $s->where('code',app()->getLocale())->where('type','submenu');
-        }]) ->find($id);
-
-        $submenus = SubMenu::with(['translate'=>function ($s) {
-            $s->where('code',app()->getLocale())->where('type','submenu');
-        }])->where('menu_id',$id)->get();
-
-
-
-//        dd($menus,$submenus);
+        $submenus = SubMenu::with(['translate' => function ($s) {
+            $s->where('code', app()->getLocale())->where('type', 'submenu');
+        }])->where('menu_id', $id)->get();
 
         return view('front.service')->with([
-            'menus'=>$menus,
-            'avtiv_menu'=>$avtiv_menu,
-            'submenus'=>$submenus
+            'menus' => $menus,
+            'avtiv_menu' => $avtiv_menu,
+            'submenus' => $submenus,
         ]);
     }
 }

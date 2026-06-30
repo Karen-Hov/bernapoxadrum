@@ -1,11 +1,7 @@
 @extends('layouts.AdminLayouts.index')
 
 @section('styles')
-    <link rel="stylesheet" href="{{asset('admin/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css')}}">
-    <link rel="stylesheet" href="{{asset('admin/plugins/datatables-responsive/css/responsive.bootstrap4.min.css')}}">
-    <link rel="stylesheet" href="{{asset('admin/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css')}}">
-    <link rel="stylesheet" href="{{asset('admin/plugins/toastr/toastr.min.css')}}">
-
+    @include('admin.partials.datatable-styles')
 @endsection
 
 @section('content')
@@ -78,39 +74,5 @@
 @endsection
 
 @section('scripts')
-    <script src="{{asset('admin/plugins/datatables/jquery.dataTables.min.js')}}"></script>
-    <script src="{{asset('admin/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js')}}"></script>
-    <script src="{{asset('admin/plugins/datatables-responsive/js/dataTables.responsive.min.js')}}"></script>
-    <script src="{{asset('admin/plugins/datatables-responsive/js/responsive.bootstrap4.min.js')}}"></script>
-    <script src="{{asset('admin/plugins/sweetalert2/sweetalert2.min.js')}}"></script>
-    <script src="{{asset('admin/plugins/toastr/toastr.min.js')}}"></script>
-    <script>
-
-        $(function () {
-            $("#example1").DataTable({
-                "responsive": true,
-                "autoWidth": false,
-            });
-            $('#example2').DataTable({
-                "paging": true,
-                "lengthChange": false,
-                "searching": false,
-                "ordering": true,
-                "info": true,
-                "autoWidth": true,
-                "responsive": true,
-                "order":[[0,'desc']]
-            });
-            $('#example2_1').DataTable({
-                "paging": true,
-                "lengthChange": false,
-                "searching": false,
-                "ordering": true,
-                "info": true,
-                "autoWidth": true,
-                "responsive": true,
-                "order":[[0,'asc']]
-            });
-        });
-    </script>
+    @include('admin.partials.datatable-scripts', ['order' => 'asc'])
 @endsection

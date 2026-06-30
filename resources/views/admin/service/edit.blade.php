@@ -16,28 +16,7 @@
                     <h3>Խմբագրել</h3>
                     <div class="card card-primary card-outline card-tabs">
                         <div class="card-header p-0 pt-1 border-bottom-0">
-                            <ul class="nav nav-tabs" id="custom-tabs-three-tab" role="tablist">
-                                @foreach(config('lang') as $lang)
-                                    <li class="nav-item">
-                                        <a class="nav-link @if($loop->first)active @endif
-                                        @if(($errors->has('title_hy') || $errors->has('content_hy') || $errors->has('description_hy'))  && $lang['code'] == 'hy')
-                                            error
-@endif
-                                        @if(($errors->has('title_ru') || $errors->has('content_ru') || $errors->has('description_ru'))  && $lang['code'] == 'ru')
-                                            error
-@endif
-                                        @if(($errors->has('title_en') || $errors->has('content_en') || $errors->has('description_en'))  && $lang['code'] == 'en')
-                                            error
-@endif
-                                            "
-                                           id="custom-tabs-three-home-tab" data-toggle="pill"
-                                           href="#tab_{{$loop->index}}" role="tab"
-                                           aria-controls="custom-tabs-three-home"
-                                           aria-selected="true">{{$lang['name']}}</a>
-                                        @endforeach
-                                    </li>
-
-                            </ul>
+                            @include('admin.partials.lang-tabs')
                         </div>
                         @if ($errors->any())
                             <div class="alert alert-danger">

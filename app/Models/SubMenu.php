@@ -2,84 +2,55 @@
 
 namespace App\Models;
 
+use App\Models\Traits\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 
 class SubMenu extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTranslations;
+
     protected $fillable = ['*'];
     protected $table = 'sub_menus';
 
-    public function translate()
+    protected function getTranslationType(): string
     {
-        return $this->hasMany(Translate::class, 'page_id', 'id')->where('type','submenu');
+        return 'submenu';
     }
 
-    public function post(){
+    public function post()
+    {
         return $this->belongsTo(Post::class);
     }
 
-    public function menu(){
-
-        return $this->hasMany(Menu::class ,'id','menu_id');
-    }
-
-    public function menus(){
-        return $this->belongsTo(Menu::class,'id','menu_id');
-
-    }
-
-
-    public static function storeSubmenu($request)
+    public function menu()
     {
-        $submenu = new self();
-        return self::saveSubmenu($request, $submenu);
+        return $this->hasMany(Menu::class, 'id', 'menu_id');
     }
 
-    public static function updateSubmenu($request, $id)
+    public function menus()
     {
-        $submenu = self::find($id);
-        return self::saveSubmenu($request, $submenu);
+        return $this->belongsTo(Menu::class, 'id', 'menu_id');
     }
-    public static function saveSubmenu($request, $submenu)
+
+    protected static function fillItemAttributes($request, $item)
     {
-        DB::transaction(function() use($request, $submenu) {
-            $submenu->menu_id = $request['cat'];
-            $submenu->price = $request['price'];
-//            dd($request->all(), $submenu);
-
-            $submenu->save();
-            Translate::storeTranslate($request, $submenu->id);
-        });
-//        DB::transaction(function() use($request, $submenu) {
-//            $submenu->menu_id = $request['cat'];
-//            $submenu->save();
-//            Translate::storeTranslate($request, $submenu->id);
-//        });
-        return $submenu;
+        $item->menu_id = $request['cat'];
+        $item->price = $request['price'];
     }
 
-    public static function deleteItemRow($id)
+    public static function storeSubMenu($request)
     {
-//        $submenu = submenu::where('id',$id)->get();
-//        $submenu = Product::where('submenu_id',$id)->get();
-//        if(!$submenu->isEmpty()){
-//            return false;
-//        }else{
-        Submenu::where('id',$id)->delete();
-        Translate::where('page_id',$id)->where('type','submenu')->delete();
-        return true;
-//        }
+        return static::storeItem($request);
     }
 
-    public static function getSubmenu(){
-        $categories =Submenu::with(['translate'=>function($q){
-            $q->where('code',app()->getLocale());
-        }])->get();
-        return $categories;
+    public static function updateSubMenu($request, $id)
+    {
+        return static::updateItem($request, $id);
+    }
+
+    public static function getSubmenu()
+    {
+        return static::getLocalized();
     }
 }
-
-
