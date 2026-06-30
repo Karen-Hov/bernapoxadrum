@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Route;
 | contains the "web" middleware group. Now create something great!
 |
 */
-Route::get('/logout', [HomeAdminController::class,'logout']);
+Route::post('/logout', [HomeAdminController::class,'logout']);
 Route::match(['get', 'post'],'/login', [LoginController::class,'showLoginForm ']);
 
 Route::match(['get', 'post'], '/lang/{locale}', [LangController::class,'switchLang'])->name('switchLang');
@@ -53,9 +53,11 @@ Route::prefix('my_admin')->middleware('auth')->group(function () {
 });
 
 
-Route::get('upload', [ImageController::class,'index']);
-Route::get('removeimg/', [ImageController::class,'removeimg']);
-Route::get('uploadimg', [ImageController::class,'uploadimg']);
+Route::middleware('auth')->group(function () {
+    Route::get('upload', [ImageController::class,'index']);
+    Route::post('removeimg/', [ImageController::class,'removeimg']);
+    Route::get('uploadimg', [ImageController::class,'uploadimg']);
+});
 
 Route::group(['prefix' => '{locale}', 'middleware' => 'lang', 'as'=> 'site'], function () {
 
