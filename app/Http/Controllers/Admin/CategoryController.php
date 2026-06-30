@@ -61,7 +61,7 @@ class CategoryController extends Controller
      */
     public function edit($id)
     {
-        $categories = Category::with('translate')->find($id);
+        $categories = Category::with('translate')->findOrFail($id);
 
         return view('admin.categories.edit')->with('categories',$categories);
     }

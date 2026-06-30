@@ -30,7 +30,7 @@ class Category extends Model
 
     public static function updateCategory($request, $id)
     {
-        $category = self::find($id);
+        $category = self::findOrFail($id);
         return self::saveCategory($request, $category);
     }
 

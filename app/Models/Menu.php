@@ -36,7 +36,7 @@ class Menu extends Model
 
     public static function updateMenu($request, $id)
     {
-        $menu = self::find($id);
+        $menu = self::findOrFail($id);
         return self::saveMenu($request, $menu);
     }
 

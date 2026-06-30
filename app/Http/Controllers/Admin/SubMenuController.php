@@ -79,7 +79,7 @@ class SubMenuController extends Controller
         $menu = Menu::with(['translate'=>function ($q){
             $q->where('code','hy')->where('type','menu');
         }])->get();
-        $submenu = SubMenu::with('translate')->find($id);
+        $submenu = SubMenu::with('translate')->findOrFail($id);
         return view('admin.submenu.edit')->with(['submenu'=>$submenu,'menu'=>$menu]);
     }
 

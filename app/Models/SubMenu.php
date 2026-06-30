@@ -40,7 +40,7 @@ class SubMenu extends Model
 
     public static function updateSubmenu($request, $id)
     {
-        $submenu = self::find($id);
+        $submenu = self::findOrFail($id);
         return self::saveSubmenu($request, $submenu);
     }
     public static function saveSubmenu($request, $submenu)

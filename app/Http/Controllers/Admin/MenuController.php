@@ -63,7 +63,7 @@ class MenuController extends Controller
      */
     public function edit($id)
     {
-        $menu = Menu::with('translate')->find($id);
+        $menu = Menu::with('translate')->findOrFail($id);
 
         return view('admin.menu.edit')->with('menu',$menu);
     }

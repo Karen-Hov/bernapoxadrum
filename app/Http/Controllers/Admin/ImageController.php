@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Facades\Image;
 
@@ -60,16 +61,18 @@ class ImageController extends Controller
             $restrainedQuality = 70; //0 = lowest, 100 = highest. ~75 = default
             $sizeLimit = 1200;
             if ($upload['size'] > $sizeLimit) {
-                //open a stream for the uploaded image
-                $streamHandle = @fopen($upload['tmp_name'], 'r');
-                //create a image resource from the contents of the uploaded image
+                $streamHandle = fopen($upload['tmp_name'], 'r');
+                if (!$streamHandle) {
+                    Log::error('Failed to open uploaded file stream: ' . $upload['tmp_name']);
+                    return response()->json(['error' => 'Failed to process uploaded image.'], 500);
+                }
                 $resource = imagecreatefromstring(stream_get_contents($streamHandle));
+                fclose($streamHandle);
 
-                if (!$resource)
-                    die('Something wrong with the upload!');
-
-                //close our file stream
-                @fclose($streamHandle);
+                if (!$resource) {
+                    Log::error('Failed to create image resource from upload: ' . $upload['tmp_name']);
+                    return response()->json(['error' => 'Invalid image file uploaded.'], 422);
+                }
 
                 //move the uploaded file with a lesser quality
                 imagejpeg($resource, $uploadPath . $uploadName, $restrainedQuality);
@@ -99,28 +102,46 @@ class ImageController extends Controller
     }
     public function removeimg(Request $request)
     {
-
         $name = $request->name;
-        Storage::delete('public/'.$request['type'].'/'.$name);
-        DB::table('gallery')->where('file', $name)->delete();
-        return true;
 
+        if (!$name) {
+            return response()->json(['error' => 'File name is required.'], 422);
+        }
+
+        try {
+            Storage::delete('public/'.$request['type'].'/'.$name);
+            DB::table('gallery')->where('file', $name)->delete();
+            return response()->json(['status' => true]);
+        } catch (\Exception $e) {
+            Log::error('Failed to remove image: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to remove image.'], 500);
+        }
     }
 
     public function cropImage($aInitialImageFilePath, $aNewImageFilePath, $aNewImageWidth, $aNewImageHeight)
     {
-
         if (($aNewImageWidth < 0) || ($aNewImageHeight < 0)) {
+            Log::warning('cropImage called with negative dimensions', [
+                'width' => $aNewImageWidth,
+                'height' => $aNewImageHeight,
+            ]);
             return false;
         }
 
-        // Массив с поддерживаемыми типами изображений
         $lAllowedExtensions = array(1 => "gif", 2 => "jpeg", 3 => "png");
 
-        // Получаем размеры и тип изображения в виде числа
-        list($lInitialImageWidth, $lInitialImageHeight, $lImageExtensionId) = getimagesize($aInitialImageFilePath);
+        $imageInfo = getimagesize($aInitialImageFilePath);
+        if ($imageInfo === false) {
+            Log::error('cropImage: unable to read image file', ['path' => $aInitialImageFilePath]);
+            return false;
+        }
+        list($lInitialImageWidth, $lInitialImageHeight, $lImageExtensionId) = $imageInfo;
 
         if (!array_key_exists($lImageExtensionId, $lAllowedExtensions)) {
+            Log::warning('cropImage: unsupported image type', [
+                'type_id' => $lImageExtensionId,
+                'path' => $aInitialImageFilePath,
+            ]);
             return false;
         }
         $lImageExtension = $lAllowedExtensions[$lImageExtensionId];
