@@ -32,26 +32,27 @@ class Translate extends Model
     }
     public static function storeTranslate($request, $page_Id) : bool
     {
-//        dump($page_Id);
         foreach (config('lang') as $lang) {
-            $tableT = new self();
             if ($request->method() == 'PUT') {
-                $tableT
-                    = self::where('page_id', $page_Id)
+                $tableT = self::where('page_id', $page_Id)
                     ->where('type', $request['translate'])
                     ->where('code',  $lang['code'])
                     ->first();
+                if (!$tableT) {
+                    $tableT = new self();
+                    $tableT->page_id = $page_Id;
+                    $tableT->type = $request['translate'];
+                }
             } else {
+                $tableT = new self();
                 $tableT->page_id = $page_Id;
                 $tableT->type = $request['translate'];
             }
             $tableT->code = $lang['code'];
-            $tableT->title = $request['title_'. $lang['code']]?? null;
-            $tableT->subtitle = $request['subtitle_'. $lang['code']]?? null;
-            $tableT->content = $request['content_'. $lang['code']]?? null;
-//            dd($request->all(),$tableT);
+            $tableT->title = $request['title_'. $lang['code']] ?? null;
+            $tableT->subtitle = $request['subtitle_'. $lang['code']] ?? null;
+            $tableT->content = $request['content_'. $lang['code']] ?? null;
             $tableT->save();
-
         }
         return true;
     }

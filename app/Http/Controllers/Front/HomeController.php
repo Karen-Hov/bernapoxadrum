@@ -8,6 +8,7 @@ use App\Models\Menu;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redirect;
 
 class HomeController extends Controller
@@ -46,10 +47,10 @@ class HomeController extends Controller
          try {
              DB::table('contact')->insert( ["phone" => $request->phone]);
              return Redirect::back()->with('create_number','true');
-         } catch (Exception $ex) {
-             echo $ex->getMessage();
+         } catch (\Exception $ex) {
+             Log::error('Failed to add contact: ' . $ex->getMessage());
+             return Redirect::back()->withErrors(['error' => 'Failed to save contact information.']);
          }
-
         }
 
 }

@@ -11,7 +11,11 @@ class ServiceController extends Controller
 {
     public function index($id=null){
         if(!$id){
-            $id = Menu::first()->id;
+            $menu = Menu::first();
+            if (!$menu) {
+                abort(404, 'No menu items found.');
+            }
+            $id = $menu->id;
         }
 
         $menus  = Menu::with(['translate'=>function ($q) {

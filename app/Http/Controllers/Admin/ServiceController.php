@@ -63,7 +63,7 @@ class ServiceController extends Controller
      */
     public function edit($id)
     {
-        $service = Service::with('translate')->find($id);
+        $service = Service::with('translate')->findOrFail($id);
 
         return view('admin.service.edit')->with('service',$service);
     }

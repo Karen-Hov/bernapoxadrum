@@ -83,8 +83,10 @@ class ContactController extends Controller
      */
     public function destroy($id)
     {
-        DB::table('contact')->where('id',$id)->delete();
+        $deleted = DB::table('contact')->where('id',$id)->delete();
+        if (!$deleted) {
+            return response()->json(['status'=>false, 'error'=>'Contact not found.'], 404);
+        }
         return response()->json(['status'=>true]);
-
     }
 }

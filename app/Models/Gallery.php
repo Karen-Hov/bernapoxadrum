@@ -15,9 +15,12 @@ class Gallery extends Model
 
     public static function storeGallery($request, $relation_id) : bool
     {
-        if($request['files'][0]) {
+        if (!empty($request['files']) && !empty($request['files'][0])) {
             $images = explode(',', $request['files'][0]);
             foreach ($images as $item) {
+                if (empty(trim($item))) {
+                    continue;
+                }
                 $tableG = new self();
                 $tableG->relation_id = $relation_id;
                 $tableG->type = $request['translate'];
