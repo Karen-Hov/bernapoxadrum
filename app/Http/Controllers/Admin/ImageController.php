@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Facades\Image;
+
 
 class ImageController extends Controller
 {
@@ -16,95 +16,67 @@ class ImageController extends Controller
 
     public function index(Request $request)
     {
+        $request->validate([
+            'images.*' => 'required|image|mimes:jpeg,png,gif,webp|max:10240',
+        ]);
 
-//        $arr = $request->files;
-//        $images = array();
-//        foreach ($arr as $key=>$file) {
-//            $extension = $file->getClientOriginalExtension();
-//            $filename = time().$key . '.' . $extension;
-//
-////           session::put('images', $filename);
-//
-//
-//                Image::make($file)->save(public_path('storage/product/'. $filename));
-//                Image::make($file)->resize(457, 539)->save(public_path('storage/product/large/'. $filename));
-//                Image::make($file)->resize(310, 324)->save(public_path('storage/product/medium/'. $filename));
-//                Image::make($file)->resize(134, 114)->save(public_path('storage/product/medium/'. $filename));
-//
-//            array_push($images,$filename);
-//
-//        }
-////        $request->session()->push('images', $filename);
-////        dd($images);
-//
-//
-////        session('images',$images);
-//        return response()->json($filename, 200);
-
-
-        $arr = $_FILES;
         $images = array();
-        foreach ($arr as $file) {
-            $imagedetails = getimagesize($file['tmp_name']);
-            $width = $imagedetails[0];
-            $height = $imagedetails[1];
-//            dd($file);
 
-            $upload = $file;
-//            $uploadPath = base_path() . '/public/product/';
-            $uploadPath = public_path('storage/posts/');
-            $uploadName = date('Y-m-d-G-B') . substr(str_shuffle(str_repeat('01245vcseddey-09uj541254124512', 5)), 0, 3) . '.jpg';
-//            if($width > 1200){
-//                $this->getFilePathAttribute('product/'.$uploadName);
-//             }
-            $restrainedQuality = 70; //0 = lowest, 100 = highest. ~75 = default
-            $sizeLimit = 1200;
-            if ($upload['size'] > $sizeLimit) {
-                //open a stream for the uploaded image
-                $streamHandle = @fopen($upload['tmp_name'], 'r');
-                //create a image resource from the contents of the uploaded image
-                $resource = imagecreatefromstring(stream_get_contents($streamHandle));
-
-                if (!$resource)
-                    die('Something wrong with the upload!');
-
-                //close our file stream
-                @fclose($streamHandle);
-
-                //move the uploaded file with a lesser quality
-                imagejpeg($resource, $uploadPath . $uploadName, $restrainedQuality);
-                //delete the temporary upload
-                @unlink($upload['tmp_name']);
-                array_push($images,  $uploadName);
-//                $this->cropImage($uploadPath . $uploadName, base_path() . '/public/crop/product/' . $uploadName, 540, 350);
-                $this->cropImage($uploadPath . $uploadName, public_path('storage/posts/large/' . $uploadName), 457, 539);
-                $this->cropImage($uploadPath . $uploadName, public_path('storage/posts/medium/' . $uploadName), 310, 324);
-                $this->cropImage($uploadPath . $uploadName, public_path('storage/posts/small/' . $uploadName), 134, 114);
-            } else {
-                //the file size is less than the limit, just move the temp file into its appropriate directory
-                move_uploaded_file($upload['tmp_name'], $uploadPath . $uploadName);
-                array_push($images,  $uploadName);
-                $this->cropImage($uploadPath . $uploadName,  public_path('storage/posts/large/' . $uploadName), 457, 539);
-                $this->cropImage($uploadPath . $uploadName,  public_path('storage/posts/medium/' . $uploadName), 310, 324);
-                $this->cropImage($uploadPath . $uploadName,  public_path('storage/posts/small/' . $uploadName), 134, 114);
-            }
-
+        if (!$request->hasFile('images')) {
+            return response()->json(['error' => 'No files uploaded'], 422);
         }
 
+        foreach ($request->file('images') as $file) {
+            if (!$file->isValid()) {
+                continue;
+            }
 
-//dd($images);
+            $imagedetails = getimagesize($file->getPathname());
+            $width = $imagedetails[0];
+            $height = $imagedetails[1];
+
+            $uploadPath = public_path('storage/posts/');
+            $uploadName = date('Y-m-d-G-B') . substr(str_shuffle(str_repeat('01245vcseddey-09uj541254124512', 5)), 0, 3) . '.jpg';
+            $restrainedQuality = 70;
+            $sizeLimit = 1200;
+
+            if ($file->getSize() > $sizeLimit) {
+                $streamHandle = @fopen($file->getPathname(), 'r');
+                $resource = imagecreatefromstring(stream_get_contents($streamHandle));
+
+                if (!$resource) {
+                    @fclose($streamHandle);
+                    continue;
+                }
+
+                @fclose($streamHandle);
+                imagejpeg($resource, $uploadPath . $uploadName, $restrainedQuality);
+                imagedestroy($resource);
+            } else {
+                $file->move($uploadPath, $uploadName);
+            }
+
+            array_push($images, $uploadName);
+            $this->cropImage($uploadPath . $uploadName, public_path('storage/posts/large/' . $uploadName), 457, 539);
+            $this->cropImage($uploadPath . $uploadName, public_path('storage/posts/medium/' . $uploadName), 310, 324);
+            $this->cropImage($uploadPath . $uploadName, public_path('storage/posts/small/' . $uploadName), 134, 114);
+        }
 
         return response()->json($images, 200);
-
     }
     public function removeimg(Request $request)
     {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|string|in:posts,service',
+        ]);
 
-        $name = $request->name;
-        Storage::delete('public/'.$request['type'].'/'.$name);
+        $name = basename($request->name);
+        $type = $request->type;
+
+        Storage::delete('public/'.$type.'/'.$name);
         DB::table('gallery')->where('file', $name)->delete();
-        return true;
-
+        return response()->json(['status' => true]);
     }
 
     public function cropImage($aInitialImageFilePath, $aNewImageFilePath, $aNewImageWidth, $aNewImageHeight)

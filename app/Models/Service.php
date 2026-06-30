@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 class Service extends Model
 {
     use HasFactory;
-    protected $fillable = ['*'];
+    protected $fillable = ['price', 'file'];
 
     public function translate()
     {

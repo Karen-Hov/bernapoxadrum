@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 class SubMenu extends Model
 {
     use HasFactory;
-    protected $fillable = ['*'];
+    protected $fillable = ['menu_id', 'price'];
     protected $table = 'sub_menus';
 
     public function translate()

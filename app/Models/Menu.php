@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 class Menu extends Model
 {
     use HasFactory;
-    protected $fillable = ['*'];
+    protected $fillable = ['type'];
 
     public function translate()
     {

@@ -46,10 +46,10 @@ class HomeController extends Controller
          try {
              DB::table('contact')->insert( ["phone" => $request->phone]);
              return Redirect::back()->with('create_number','true');
-         } catch (Exception $ex) {
-             echo $ex->getMessage();
+         } catch (\Exception $ex) {
+             report($ex);
+             return Redirect::back()->with('error', 'Something went wrong. Please try again.');
          }
-
-        }
+     }
 
 }
